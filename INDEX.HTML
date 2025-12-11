@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festiva - Cultural Festival Platform</title>
+
+<style>
+/* ============================
+   INDIAN THEME COLORS
+===============================*/
+:root{
+  --saffron: #FF9933;
+  --green:   #138808;
+  --white:   #ffffff;
+  --blue:    #2E3A8A;
+  --muted:   #666;
+  --bg:      #fffdf8;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(0,0,0,0.08);
+  font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#222;
+}
+
+/* ========================= HEADER =============================*/
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 20px;
+  background:white;
+  box-shadow:var(--shadow);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+header h1{
+  margin:0;
+  color:var(--blue);
+  font-size:1.5rem;
+}
+
+nav button{
+  margin-left:10px;
+  padding:8px 14px;
+  border-radius:10px;
+  border:1px solid var(--saffron);
+  cursor:pointer;
+  background:white;
+}
+
+nav button:hover{
+  background:#f2f2f2;
+}
+
+/* ========================= SECTIONS =============================*/
+section{
+  padding:20px;
+}
+
+.hidden{
+  display:none;
+}
+
+/* ========================= EVENTS =============================*/
+.events-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:15px;
+}
+
+.event-card{
+  background:white;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.event-card img{
+  height:150px;
+  width:100%;
+  object-fit:cover;
+}
+
+.event-body{
+  padding:12px;
+}
+
+.event-body h3{
+  margin:0;
+  color:var(--blue);
+}
+
+.btn{
+  padding:8px 12px;
+  border:none;
+  border-radius:8px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+}
+
+.btn.small{
+  padding:6px 10px;
+  font-size:0.9rem;
+}
+
+.btn.ghost{
+  background:white;
+  border:1px solid var(--blue);
+  color:var(--blue);
+}
+
+/* ========================= PERFORMERS =============================*/
+.performer-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border-radius:var(--radius);
+  background:white;
+  box-shadow:var(--shadow);
+}
+
+.performer-card img{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+/* ========================= GALLERY =============================*/
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:12px;
+}
+
+.gallery img{
+  width:100%;
+  height:160px;
+  object-fit:cover;
+  border-radius:var(--radius);
+}
+
+/* ========================= MODAL BOX =============================*/
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:20;
+}
+
+.modal-content{
+  background:white;
+  padding:20px;
+  border-radius:var(--radius);
+  width:90%;
+  max-width:500px;
+  max-height:80%;
+  overflow:auto;
+}
+
+.close-btn{
+  float:right;
+  background:red;
+  color:white;
+  border:none;
+  padding:4px 10px;
+  border-radius:5px;
+}
+
+/* ========================= ADMIN PANEL =============================*/
+.admin-box input, .admin-box textarea{
+  width:100%;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  margin-bottom:10px;
+}
+
+/* ========================= COUNTDOWN =============================*/
+#countdown{
+  font-size:1.4rem;
+  font-weight:bold;
+  color:var(--saffron);
+}
+
+/* ========================= RESPONSIVE =============================*/
+@media(max-width:768px){
+  nav button{
+    padding:6px 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Festiva</h1>
+  <nav>
+    <button onclick="showSection('events')">Events</button>
+    <button onclick="showSection('performers')">Performers</button>
+    <button onclick="showSection('gallery')">Gallery</button>
+    <button onclick="openAdmin()">Admin</button>
+  </nav>
+</header>
+
+<!-- ========================= EVENTS SECTION =============================-->
+<section id="events">
+  <h2>Upcoming Cultural Events</h2>
+
+  <input id="searchBar" onkeyup="renderEvents()" placeholder="Search events..." style="padding:8px;width:100%;border-radius:10px;margin-bottom:15px;">
+
+  <div class="events-grid" id="eventsList"></div>
+
+  <h3 style="margin-top:30px;">Next Event Countdown</h3>
+  <div id="nextEventName" style="color:var(--muted)">—</div>
+  <div id="countdown">—</div>
+
+  <h3>Your Registrations</h3>
+  <ul id="regList"></ul>
+</section>
+
+<!-- ========================= PERFORMERS SECTION =============================-->
+<section id="performers" class="hidden">
+  <h2>Performers & Artists</h2>
+  <div id="performersList"></div>
+</section>
+
+<!-- ========================= GALLERY SECTION =============================-->
+<section id="gallery" class="hidden">
+  <h2>Gallery – Past Festival Moments</h2>
+  <div class="gallery">
+    <img src="https://picsum.photos/seed/1/600/400">
+    <img src="https://picsum.photos/seed/2/600/400">
+    <img src="https://picsum.photos/seed/3/600/400">
+    <img src="https://picsum.photos/seed/4/600/400">
+  </div>
+</section>
+
+<!-- ========================= MODAL =============================-->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal()">X</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ========================= ADMIN PANEL =============================-->
+<div class="modal" id="adminPanel">
+  <div class="modal-content admin-box">
+    <button class="close-btn" onclick="closeAdmin()">X</button>
+    <h2>Add New Event</h2>
+
+    <input id="admPass" placeholder="Admin password">
+    <input id="evtTitle" placeholder="Event Title">
+    <input id="evtCategory" placeholder="Category">
+    <input id="evtDate" type="datetime-local">
+    <input id="evtVenue" placeholder="Venue">
+    <textarea id="evtDesc" placeholder="Description"></textarea>
+    <input id="evtPerf" placeholder="Performers (comma separated)">
+    <input id="evtImg" placeholder="Image URL">
+
+    <button class="btn" onclick="addEvent()">Add Event</button>
+    <p>Default Password: <b>festiva123</b></p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA STORAGE (localStorage)
+===============================================================*/
+let events = JSON.parse(localStorage.getItem("festiva_events")) || [
+  {
+    id:"1",
+    title:"Rangotsav – Classical Dance Night",
+    category:"Dance",
+    datetime:"2025-12-20T18:00",
+    venue:"Kala Bhavan Auditorium",
+    description:"An evening of Bharatnatyam and Odissi dance.",
+    performers:["Ananya Rao","Satyam Das"],
+    img:"https://picsum.photos/seed/rang/600/400"
+  },
+  {
+    id:"2",
+    title:"Swar Milan – Light Music Show",
+    category:"Music",
+    datetime:"2025-12-18T19:30",
+    venue:"Open Air Stage",
+    description:"Fusion and folk music show.",
+    performers:["Ravi Menon","Neha Roy"],
+    img:"https://picsum.photos/seed/swar/600/400"
+  }
+];
+
+let registrations = JSON.parse(localStorage.getItem("festiva_regs")) || [];
+
+/* ============================================================
+   NAVIGATION
+===============================================================*/
+function showSection(id){
+  document.querySelectorAll("section").forEach(sec=>sec.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+/* ============================================================
+   RENDER EVENTS
+===============================================================*/
+function renderEvents(){
+  let list = document.getElementById("eventsList");
+  let q = document.getElementById("searchBar").value.toLowerCase();
+
+  list.innerHTML="";
+
+  let filtered = events.filter(ev => 
+    ev.title.toLowerCase().includes(q) ||
+    ev.category.toLowerCase().includes(q)
+  );
+
+  filtered.forEach(ev=>{
+    list.innerHTML += `
+      <div class="event-card">
+        <img src="${ev.img}">
+        <div class="event-body">
+          <h3>${ev.title}</h3>
+          <p>${new Date(ev.datetime).toLocaleString()}</p>
+          <p><b>${ev.venue}</b></p>
+          <button class="btn small" onclick="openEvent('${ev.id}')">View</button>
+          <button class="btn ghost small" onclick="registerEvent('${ev.id}')">Register</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function openEvent(id){
+  let ev = events.find(e=>e.id==id);
+
+  document.getElementById("modalBody").innerHTML = `
+    <h2>${ev.title}</h2>
+    <img src="${ev.img}" style="width:100%;border-radius:10px;">
+    <p><b>Date:</b> ${new Date(ev.datetime).toLocaleString()}</p>
+    <p><b>Venue:</b> ${ev.venue}</p>
+    <p>${ev.description}</p>
+    <h3>Performers</h3>
+    <ul>${ev.performers.map(p=>`<li>${p}</li>`).join("")}</ul>
+  `;
+  document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+/* ============================================================
+   REGISTRATION SYSTEM
+===============================================================*/
+function registerEvent(id){
+  let ev = events.find(e=>e.id==id);
+  
+  if(registrations.some(r=>r.id==id)){
+    alert("Already registered!");
+    return;
+  }
+
+  registrations.push(ev);
+  localStorage.setItem("festiva_regs", JSON.stringify(registrations));
+  renderRegistrations();
+}
+
+function renderRegistrations(){
+  let list = document.getElementById("regList");
+  list.innerHTML = registrations.map(r=>`<li>${r.title}</li>`).join("");
+}
+
+/* ============================================================
+   PERFORMER LIST
+===============================================================*/
+function renderPerformers(){
+  let box = document.getElementById("performersList");
+  box.innerHTML = "";
+
+  // collect performers
+  let allPerf = {};
+  events.forEach(ev=>{
+    ev.performers.forEach(p=>{
+      if(!allPerf[p]) allPerf[p] = [];
+      allPerf[p].push(ev.title);
+    });
+  });
+
+  for(let p in allPerf){
+    box.innerHTML += `
+      <div class="performer-card">
+        <img src="https://picsum.photos/seed/${p}/200/200">
+        <div>
+          <h4>${p}</h4>
+          <p>${allPerf[p].length} events</p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/* ============================================================
+   COUNTDOWN TIMER
+===============================================================*/
+function updateCountdown(){
+  if(events.length === 0) return;
+
+  let next = events.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime))[0];
+  document.getElementById("nextEventName").textContent = next.title;
+
+  setInterval(()=>{
+    let now = new Date().getTime();
+    let t = new Date(next.datetime).getTime();
+    let diff = t - now;
+
+    if(diff <= 0){
+      document.getElementById("countdown").innerHTML = "Happening now!";
+      return;
+    }
+
+    let d = Math.floor(diff/(1000*60*60*24));
+    let h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    let m = Math.floor((diff%(1000*60*60))/(1000*60));
+    document.getElementById("countdown").innerHTML = `${d}d ${h}h ${m}m`;
+  }, 1000);
+}
+
+/* ============================================================
+   ADMIN PANEL
+===============================================================*/
+function openAdmin(){
+  document.getElementById("adminPanel").style.display="flex";
+}
+
+function closeAdmin(){
+  document.getElementById("adminPanel").style.display="none";
+}
+
+function addEvent(){
+  if(document.getElementById("admPass").value !== "festiva123"){
+    alert("Wrong password!");
+    return;
+  }
+
+  let newEvt = {
+    id: Date.now(),
+    title: document.getElementById("evtTitle").value,
+    category: document.getElementById("evtCategory").value,
+    datetime: document.getElementById("evtDate").value,
+    venue: document.getElementById("evtVenue").value,
+    description: document.getElementById("evtDesc").value,
+    performers: document.getElementById("evtPerf").value.split(","),
+    img: document.getElementById("evtImg").value || "https://picsum.photos/seed/new/600/400"
+  };
+
+  events.push(newEvt);
+  localStorage.setItem("festiva_events", JSON.stringify(events));
+
+  alert("Event Added!");
+  closeAdmin();
+  renderEvents();
+  renderPerformers();
+}
+
+/* ============================================================
+   INITIAL LOAD
+===============================================================*/
+renderEvents();
+renderRegistrations();
+renderPerformers();
+updateCountdown();
+</script>
+
+</body>
+</html>
+S
